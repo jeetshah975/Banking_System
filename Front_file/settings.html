@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Duckling Bank — Settings</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand-mini"><div class="logo-mini">🦆</div><div><strong>Duckling Bank</strong></div></div>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="students.html">Accounts</a>
+        <a href="settings.html" class="active">Settings</a>
+        <a href="#" id="logoutBtn">Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><h2>Profile & Settings</h2></header>
+
+      <section class="card">
+        <h3>Profile</h3>
+        <form id="profileForm">
+          <label>Name</label>
+          <input id="profileName" required />
+          <label>Email (readonly)</label>
+          <input id="profileEmail" readonly />
+          <button class="btn">Save</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h3>Change Password</h3>
+        <form id="passForm">
+          <label>Current Password</label>
+          <input id="curPass" type="password" required />
+          <label>New Password</label>
+          <input id="newPass" type="password" required />
+          <button class="btn ghost">Change password</button>
+        </form>
+        <p id="passMsg" class="muted"></p>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    if (!Auth.isAuthenticated()) location.href = 'index.html';
+    const logoutBtn = document.getElementById('logoutBtn');
+    logoutBtn.addEventListener('click', (e)=>{ e.preventDefault(); Auth.logout(); location.href='index.html'; });
+
+    // populate profile
+    const user = Auth.getUser();
+    document.getElementById('profileName').value = user.name;
+    document.getElementById('profileEmail').value = user.email;
+
+    document.getElementById('profileForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const newName = document.getElementById('profileName').value.trim();
+      Auth.updateProfile({ name: newName });
+      alert('Profile updated');
+    });
+
+    document.getElementById('passForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const cur = document.getElementById('curPass').value;
+      const nw = document.getElementById('newPass').value;
+      const ok = Auth.changePassword(cur, nw);
+      const msg = document.getElementById('passMsg');
+      if (ok) { msg.textContent = 'Password changed successfully'; } else { msg.textContent = 'Current password incorrect'; }
+      setTimeout(()=>msg.textContent='', 3000);
+      document.getElementById('curPass').value=''; document.getElementById('newPass').value='';
+    });
+  </script>
+</body>
+</html>

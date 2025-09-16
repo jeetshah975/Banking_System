@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Duckling Bank — Accounts</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand-mini"><div class="logo-mini">🦆</div><div><strong>Duckling Bank</strong></div></div>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="students.html" class="active">Accounts</a>
+        <a href="settings.html">Settings</a>
+        <a href="#" id="logoutBtn">Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h2>Accounts</h2>
+        <button id="addBtn" class="btn">Add Account</button>
+      </header>
+
+      <section class="card">
+        <table class="table" id="studentsTable">
+          <thead>
+            <tr><th>Account Name</th><th>Acc No</th><th>Balance</th><th>Actions</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal form -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-card">
+      <h3 id="modalTitle">Add Account</h3>
+      <form id="studentForm">
+        <label>Account Name</label>
+        <input id="accName" required />
+        <label>Account Number</label>
+        <input id="accNo" required />
+        <label>Initial Balance</label>
+        <input id="accBal" type="number" min="0" value="0" required />
+        <div class="modal-actions">
+          <button type="submit" class="btn">Save</button>
+          <button type="button" id="cancelBtn" class="btn ghost">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    if (!Auth.isAuthenticated()) location.href = 'index.html';
+    const logoutBtn = document.getElementById('logoutBtn');
+    logoutBtn.addEventListener('click', (e) => { e.preventDefault(); Auth.logout(); location.href='index.html'; });
+
+    const tableBody = document.querySelector('#studentsTable tbody');
+    const modal = document.getElementById('modal');
+    const form = document.getElementById('studentForm');
+    const addBtn = document.getElementById('addBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    let editId = null;
+
+    function renderTable() {
+      const students = Storage.getAllStudents();
+      tableBody.innerHTML = students.map(s => `
+        <tr data-id="${s.id}">
+          <td>${escapeHtml(s.name)}</td>
+          <td>${escapeHtml(s.accNo)}</td>
+          <td>₹ ${Number(s.balance).toFixed(2)}</td>
+          <td>
+            <button class="btn small edit">Edit</button>
+            <button class="btn small ghost delete">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+      document.querySelectorAll('.edit').forEach(btn=>{
+        btn.addEventListener('click', (e)=>{
+          const id = e.target.closest('tr').dataset.id;
+          editId = id;
+          const s = Storage.getStudent(id);
+          document.getElementById('accName').value = s.name;
+          document.getElementById('accNo').value = s.accNo;
+          document.getElementById('accBal').value = s.balance;
+          document.getElementById('modalTitle').textContent = 'Edit Account';
+          modal.classList.remove('hidden');
+        });
+      });
+      document.querySelectorAll('.delete').forEach(btn=>{
+        btn.addEventListener('click', (e)=>{
+          const id = e.target.closest('tr').dataset.id;
+          if (confirm('Delete this account?')) {
+            Storage.deleteStudent(id);
+            renderTable();
+          }
+        });
+      });
+    }
+
+    addBtn.addEventListener('click', ()=>{ editId = null; form.reset(); document.getElementById('modalTitle').textContent='Add Account'; modal.classList.remove('hidden');});
+    cancelBtn.addEventListener('click', ()=>modal.classList.add('hidden'));
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const payload = { name: document.getElementById('accName').value.trim(), accNo: document.getElementById('accNo').value.trim(), balance: Number(document.getElementById('accBal').value) || 0 };
+      if (!payload.name || !payload.accNo) return alert('Please fill required fields');
+      if (editId) {
+        Storage.updateStudent(editId, payload);
+      } else {
+        Storage.createStudent(payload);
+      }
+      modal.classList.add('hidden');
+      renderTable();
+    });
+
+    renderTable();
+  </script>
+</body>
+</html>

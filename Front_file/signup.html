@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Duckling Bank — Sign up</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="centered">
+    <section class="card auth-card">
+      <h2>Create an account</h2>
+      <form id="signupForm">
+        <label>Full name</label>
+        <input id="name" required />
+        <label>Email</label>
+        <input id="email" type="email" required />
+        <label>Password</label>
+        <input id="password" type="password" required />
+        <label>Confirm password</label>
+        <input id="confirm" type="password" required />
+        <button class="btn">Sign up</button>
+      </form>
+      <p class="muted">Already have an account? <a href="index.html">Login</a></p>
+      <p id="signupMsg" class="error"></p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    document.getElementById('signupForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim().toLowerCase();
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm').value;
+      const msg = document.getElementById('signupMsg');
+
+      if (password !== confirm) {
+        msg.textContent = 'Passwords do not match';
+        return;
+      }
+
+      const success = Auth.signup({ name, email, password });
+      if (success) {
+        // auto-login and redirect to dashboard
+        Auth.login(email, password).then(ok => {
+          if (ok) location.href = 'dashboard.html';
+        });
+      } else {
+        msg.textContent = 'User already exists';
+      }
+    });
+  </script>
+</body>
+</html>

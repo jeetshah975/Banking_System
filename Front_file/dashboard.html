@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Duckling Bank — Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand-mini">
+        <div class="logo-mini" aria-hidden="true">🦆</div>
+        <div>
+          <strong>Duckling Bank</strong><br/>
+          <small class="muted">Swag & Cash</small>
+        </div>
+      </div>
+      <nav>
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="students.html">Accounts</a>
+        <a href="settings.html">Settings</a>
+        <a href="#" id="logoutBtn">Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h2>Welcome, <span id="userName"></span></h2>
+      </header>
+
+      <section class="grid">
+        <div class="card stat">
+          <h3 id="totalAccounts">0</h3>
+          <p>Accounts</p>
+        </div>
+        <div class="card stat">
+          <h3 id="totalTransactions">0</h3>
+          <p>Transactions</p>
+        </div>
+        <div class="card stat">
+          <h3 id="totalUsers">0</h3>
+          <p>Users</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Quick actions</h3>
+        <div class="actions">
+          <a href="students.html" class="btn">Manage Accounts</a>
+          <a href="settings.html" class="btn ghost">Profile Settings</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // protection & populate basic data
+    if (!Auth.isAuthenticated()) location.href = 'index.html';
+    const user = Auth.getUser();
+    document.getElementById('userName').textContent = user.name;
+
+    // simple stats from localStorage
+    const students = Storage.getAllStudents();
+    document.getElementById('totalAccounts').textContent = students.length;
+    document.getElementById('totalUsers').textContent = Storage.getAllUsers().length;
+    document.getElementById('totalTransactions').textContent = Storage.getTransactions().length;
+
+    document.getElementById('logoutBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      Auth.logout();
+      location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>

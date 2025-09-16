@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Duckling Bank — Login</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="centered">
+    <header class="brand">
+      <!-- Simple stylized SVG logo -->
+      <div class="logo-box" aria-hidden="true">
+        <svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <!-- body -->
+          <ellipse cx="30" cy="36" rx="20" ry="12" fill="#ffde59"/>
+          <!-- head -->
+          <circle cx="44" cy="24" r="10" fill="#ffde59"/>
+          <!-- goggles -->
+          <rect x="36" y="19" width="7" height="7" rx="2" fill="#333" />
+          <rect x="47" y="19" width="7" height="7" rx="2" fill="#333" />
+          <line x1="43" y1="22" x2="47" y2="22" stroke="#333" stroke-width="2"/>
+          <!-- wing with cash -->
+          <path d="M22 32 q-10 -6 -4 -10 q6 -3 10 0 z" fill="#ffd84d"/>
+          <rect x="14" y="22" width="12" height="7" rx="1" fill="#8bd66b"/>
+          <text x="16" y="27" font-size="6" fill="#083">₹</text>
+        </svg>
+      </div>
+      <div>
+        <h1>Duckling Bank</h1>
+        <p class="tag">A white duck in goggles, swag, and wings carrying cash</p>
+      </div>
+    </header>
+
+    <section class="card auth-card">
+      <h2>Login</h2>
+      <form id="loginForm">
+        <label>Email</label>
+        <input id="loginEmail" type="email" placeholder="you@example.com" required />
+        <label>Password</label>
+        <input id="loginPassword" type="password" placeholder="••••••" required />
+        <button type="submit" class="btn">Login</button>
+      </form>
+      <p class="muted">Don't have an account? <a href="signup.html">Sign up</a></p>
+      <p id="loginMsg" class="error"></p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    // login handling on index page
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pwd = document.getElementById('loginPassword').value;
+      const ok = await Auth.login(email, pwd);
+      const msg = document.getElementById('loginMsg');
+      if (ok) {
+        location.href = 'dashboard.html';
+      } else {
+        msg.textContent = 'Invalid credentials';
+      }
+    });
+  </script>
+</body>
+</html>
